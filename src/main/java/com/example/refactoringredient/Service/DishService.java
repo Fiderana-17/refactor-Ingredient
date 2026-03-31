@@ -27,4 +27,18 @@ public class DishService {
 
         repo.updateDishIngredients(id, ingredients);
     }
+
+
+    public List<Ingredient> getIngredientsWithFilter(
+            Integer id,
+            String name,
+            Double price
+    ) {
+
+        if (!repo.exists(id)) {
+            throw new RuntimeException("Dish.id=" + id + " is not found");
+        }
+
+        return repo.findIngredientsByDishIdWithFilter(id, name, price);
+    }
 }
