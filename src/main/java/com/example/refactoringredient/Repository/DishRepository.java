@@ -137,4 +137,64 @@ public class DishRepository {
             throw new RuntimeException(e);
         }
     }
+
+
+    public List<Ingredient> findIngredientsByDishIdWithFilter(
+            Integer dishId,
+            String name,
+            Double price
+    ) {
+
+        List<Ingredient> list = new ArrayList<>();
+
+        try (Connection conn = dataSource.getConnection()) {
+
+            String sql = """
+            SELECT i.id, i.name, i.price, i.category
+            FROM dishingredient di
+            JOIN ingredient i ON di.id_ingredient = i.id
+            WHERE di.id_dish = ?
+        """;
+
+            if (name != null) {
+                sql += " AND i.name ILIKE ?";
+            }
+
+            if (price != null) {
+                sql += " AND i.price BETWEEN ? AND ?";
+            }
+
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            int index = 1;
+            ps.setInt(index++, dishId);
+
+            if (name != null) {
+                ps.setString(index++, "%" + name + "%");
+            }
+
+            if (price != null) {
+                ps.setDouble(index++, price - 50);
+                ps.setDouble(index++, price + 50);
+            }
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Ingredient i = new Ingredient();
+                i.setId(rs.getInt("id"));
+                i.setName(rs.getString("name"));
+                i.setPrice(rs.getDouble("price"));
+                i.setCategory(CategoryEnum.valueOf(rs.getString("category")));
+
+                list.add(i);
+            }
+
+            return list;
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }
