@@ -45,4 +45,26 @@ public class DishController {
                     .body("Dish.id=" + id + " is not found");
         }
     }
+
+
+    @GetMapping("/{id}/ingredients")
+    public ResponseEntity<?> getIngredients(
+            @PathVariable Integer id,
+            @RequestParam(required = false) String ingredientName,
+            @RequestParam(required = false) Double ingredientPriceAround
+    ) {
+
+        try {
+            return ResponseEntity.ok(
+                    service.getIngredientsWithFilter(
+                            id,
+                            ingredientName,
+                            ingredientPriceAround
+                    )
+            );
+        } catch (Exception e) {
+            return ResponseEntity.status(404)
+                    .body("Dish.id = " + id + " is not found");
+        }
+    }
 }
